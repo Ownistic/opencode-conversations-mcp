@@ -7,12 +7,12 @@ Read OpenCode V2 conversation history from Codex, OpenCode, or another local Mod
 - Node.js 24 or later with npm.
 - A running local OpenCode V2 background service. The server connects on the first history request. It has been tested with OpenCode 2.4.1.
 
-The commands below install the pinned npm release. To run from a source checkout instead, run `npm ci` and replace `npx --yes opencode-conversations-mcp@0.1.0` with `node /absolute/path/to/checkout/src/server.ts`.
+The commands below install the pinned npm release. To run from a source checkout instead, run `npm ci` and replace `npx --yes opencode-conversations-mcp@0.1.1` with `node /absolute/path/to/checkout/src/server.ts`.
 
 ## Use with OpenCode
 
 ```sh
-opencode mcp add --global opencode_history -- npx --yes opencode-conversations-mcp@0.1.0 --all-sessions
+opencode mcp add --global opencode_history -- npx --yes opencode-conversations-mcp@0.1.1 --all-sessions
 opencode mcp list
 ```
 
@@ -23,7 +23,7 @@ Omit `--global` to register the server only for the current project. See [Choose
 For a user-wide registration, run:
 
 ```sh
-codex mcp add opencode_history -- npx --yes opencode-conversations-mcp@0.1.0 --all-sessions
+codex mcp add opencode_history -- npx --yes opencode-conversations-mcp@0.1.1 --all-sessions
 ```
 
 For a project-only registration, add this to `.codex/config.toml` in a trusted Codex project:
@@ -31,7 +31,7 @@ For a project-only registration, add this to `.codex/config.toml` in a trusted C
 ```toml
 [mcp_servers.opencode_history]
 command = "npx"
-args = ["--yes", "opencode-conversations-mcp@0.1.0", "--all-sessions"]
+args = ["--yes", "opencode-conversations-mcp@0.1.1", "--all-sessions"]
 ```
 
 ## Choose a history scope
@@ -64,3 +64,9 @@ CHECK_CODEX=1 npm exec --yes --package @opencode/cli@2.4.1 -- npm run test:live
 ```
 
 The live test starts a disposable OpenCode service with its own history store. The optional Codex check uses a temporary configuration and an ephemeral thread. Neither uses a model or the user's stored conversations.
+
+## Publish a release
+
+Commit the new version on `main` and push a matching `v` tag, such as `v0.1.2`. The [publish workflow](.github/workflows/publish.yml) checks the tag, runs the tests, and builds and publishes the package. You can also run the workflow manually from `main` for a version that is not yet on npm.
+
+The workflow uses npm Trusted Publishing for `Ownistic/opencode-conversations-mcp`, workflow `publish.yml`, and GitHub environment `NPM`. The trusted publisher must allow `npm publish`.

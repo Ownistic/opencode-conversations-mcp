@@ -1,6 +1,6 @@
 {
   "name": "opencode-conversations-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read local OpenCode V2 conversation history from Codex, OpenCode, or another MCP host.",
   "license": "UNLICENSED",
   "type": "module",
