@@ -14,7 +14,7 @@ import { OpenCode, type ExperimentalSessionImportInput } from '@opencode/client'
 import { Service } from '@opencode/client/service';
 import { z } from 'zod';
 
-const serverPath = fileURLToPath(new URL('../src/server.ts', import.meta.url));
+const serverPath = process.env.MCP_SERVER_PATH ?? fileURLToPath(new URL('../src/server.ts', import.meta.url));
 const failure = z.object({ error: z.string() });
 const sessionList = z.object({ sessions: z.array(z.object({ session_id: z.string() })), next_cursor: z.string().nullable() });
 const transcript = z.object({

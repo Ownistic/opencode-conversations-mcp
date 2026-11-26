@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { realpathSync, statSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,7 +40,7 @@ async function run(signal: AbortSignal, action: (source: HistorySource) => Promi
 
 async function main() {
   const history = scope();
-  const server = new McpServer({ name: 'opencode-conversations', version: '0.1.0' }, { instructions: history.instructions });
+  const server = new McpServer({ name: 'opencode-conversations-mcp', version: '0.1.0' }, { instructions: history.instructions });
   server.registerTool('list_sessions', {
     description: 'Find recent OpenCode root sessions, optionally within a directory tree, or list children of a known session. Matches titles, not message text.',
     inputSchema: z.strictObject({

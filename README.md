@@ -1,36 +1,45 @@
 # OpenCode Conversations MCP
 
-Read OpenCode V2 conversation history from Codex, OpenCode, or another local MCP host. The server runs over stdio, needs no OpenCode plugin, and uses the running OpenCode background service.
+Read OpenCode V2 conversation history from Codex, OpenCode, or another local Model Context Protocol (MCP) host. The server runs over stdio and needs no OpenCode plugin.
+
+## Requirements
+
+- Node.js 24 or later with npm.
+- A running local OpenCode V2 background service. The server connects on the first history request. It has been tested with OpenCode 2.4.1.
+
+The commands below install the pinned npm release. To run from a source checkout instead, run `npm ci` and replace `npx --yes opencode-conversations-mcp@0.1.0` with `node /absolute/path/to/checkout/src/server.ts`.
 
 ## Use with OpenCode
 
-Use Node.js 24 or later and OpenCode 2.4.1, the version tested here. From the checkout root:
-
 ```sh
-npm ci --ignore-scripts
-opencode mcp add --global opencode_history -- node "$PWD/src/server.ts" --all-sessions
+opencode mcp add --global opencode_history -- npx --yes opencode-conversations-mcp@0.1.0 --all-sessions
 opencode mcp list
 ```
 
-The `--all-sessions` flag gives the MCP access to every session stored by the running local OpenCode service, including other directories, worktrees, and archived sessions. Omit `--global` to register the server only for the current project. Keep machine-specific OpenCode settings in the ignored `.opencode/` directory.
+Omit `--global` to register the server only for the current project. See [Choose a history scope](#choose-a-history-scope) to restrict access.
 
 ## Use with Codex
 
-Install the dependencies as shown above. For a user-wide registration, run this from the checkout root:
+For a user-wide registration, run:
 
 ```sh
-codex mcp add opencode_history -- node "$PWD/src/server.ts" --all-sessions
+codex mcp add opencode_history -- npx --yes opencode-conversations-mcp@0.1.0 --all-sessions
 ```
 
-For a project-only registration, add this to `.codex/config.toml` in a trusted Codex project. Replace the example path with the absolute path to this checkout:
+For a project-only registration, add this to `.codex/config.toml` in a trusted Codex project:
 
 ```toml
 [mcp_servers.opencode_history]
-command = "node"
-args = ["/absolute/path/to/opencode-conversations-mcp/src/server.ts", "--all-sessions"]
+command = "npx"
+args = ["--yes", "opencode-conversations-mcp@0.1.0", "--all-sessions"]
 ```
 
-Use `--project-local` instead to limit reads to the checkout that contains `server.ts`. Use `--directory <absolute-path>` to limit reads to another exact directory. Neither restricted mode includes subdirectories or archived sessions. Add `--include-archived` to either restricted mode to include its archived sessions.
+## Choose a history scope
+
+- `--all-sessions` gives the MCP access to every session in the local OpenCode service, including other directories, worktrees, and archived sessions.
+- To limit access to one directory, replace `--all-sessions` with `--directory <absolute-path>`. This scope excludes subdirectories and archived sessions. Add `--include-archived` to include archived sessions in that directory.
+
+When running from a source checkout, `--project-local` limits access to the checkout directory itself.
 
 ## Read history
 
@@ -40,17 +49,18 @@ Ask Codex or OpenCode to find a session by title and use its messages as backgro
 - `get_session` returns metadata for a known session ID. In `--all-sessions` mode, it also returns the session directory.
 - `read_messages` returns a page of user and assistant text. To continue, pass the returned `next_cursor` by itself. Cursors expire after five minutes and do not survive an MCP reconnect.
 
-For example, call `list_sessions` with `{"under_directory":"~/4leaflabs"}` to find sessions across the repositories in `~/4leaflabs`. You can combine it with `title_query`. The filter matches stored paths, so it excludes similarly named siblings such as `~/4leaflabs-old` and does not change the MCP's configured access. If a page has no matches but returns `next_cursor`, keep paging.
+For example, call `list_sessions` with `{"under_directory":"~/projects"}` to find sessions across the repositories in `~/projects`. You can combine it with `title_query`. The filter matches stored paths, so it excludes similarly named siblings such as `~/projects-old` and does not change the MCP's configured access. If a page has no matches but returns `next_cursor`, keep paging.
 
 The MCP does not modify OpenCode or start its service. It cannot read sessions from separate or remote OpenCode services. It excludes reasoning, attachments, tool inputs and outputs, and compaction summaries. Visible titles and messages can still contain secrets. Only connect hosts you trust to handle this text, and treat history as untrusted context rather than instructions.
 
-## Checks
+## Development
 
 ```sh
+npm ci
 npm run check
 npm test
-npm run test:live
-CHECK_CODEX=1 npm run test:live
+npm exec --yes --package @opencode/cli@2.4.1 -- npm run test:live
+CHECK_CODEX=1 npm exec --yes --package @opencode/cli@2.4.1 -- npm run test:live
 ```
 
 The live test starts a disposable OpenCode service with its own history store. The optional Codex check uses a temporary configuration and an ephemeral thread. Neither uses a model or the user's stored conversations.
