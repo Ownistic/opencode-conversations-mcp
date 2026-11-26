@@ -5,7 +5,7 @@
   "type": "module",
   "engines": { "node": ">=24" },
   "scripts": {
-    "start": "node server.ts",
+    "start": "node src/server.ts",
     "check": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
     "test:live": "node --test test/live.smoke.ts"

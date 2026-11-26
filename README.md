@@ -7,8 +7,8 @@ Read OpenCode V2 conversation history from Codex, OpenCode, or another local MCP
 Use Node.js 24 or later and OpenCode 2.4.1, the version tested here. From the checkout root:
 
 ```sh
-npm --prefix conversations-mcp ci --ignore-scripts
-opencode mcp add --global opencode_history -- node "$PWD/conversations-mcp/server.ts" --all-sessions
+npm ci --ignore-scripts
+opencode mcp add --global opencode_history -- node "$PWD/src/server.ts" --all-sessions
 opencode mcp list
 ```
 
@@ -19,7 +19,7 @@ The `--all-sessions` flag gives the MCP access to every session stored by the ru
 Install the dependencies as shown above. For a user-wide registration, run this from the checkout root:
 
 ```sh
-codex mcp add opencode_history -- node "$PWD/conversations-mcp/server.ts" --all-sessions
+codex mcp add opencode_history -- node "$PWD/src/server.ts" --all-sessions
 ```
 
 For a project-only registration, add this to `.codex/config.toml` in a trusted Codex project. Replace the example path with the absolute path to this checkout:
@@ -27,7 +27,7 @@ For a project-only registration, add this to `.codex/config.toml` in a trusted C
 ```toml
 [mcp_servers.opencode_history]
 command = "node"
-args = ["/absolute/path/to/opencode-conversations-mcp/conversations-mcp/server.ts", "--all-sessions"]
+args = ["/absolute/path/to/opencode-conversations-mcp/src/server.ts", "--all-sessions"]
 ```
 
 Use `--project-local` instead to limit reads to the checkout that contains `server.ts`. Use `--directory <absolute-path>` to limit reads to another exact directory. Neither restricted mode includes subdirectories or archived sessions. Add `--include-archived` to either restricted mode to include its archived sessions.
@@ -47,10 +47,10 @@ The MCP does not modify OpenCode or start its service. It cannot read sessions f
 ## Checks
 
 ```sh
-npm --prefix conversations-mcp run check
-npm --prefix conversations-mcp test
-npm --prefix conversations-mcp run test:live
-CHECK_CODEX=1 npm --prefix conversations-mcp run test:live
+npm run check
+npm test
+npm run test:live
+CHECK_CODEX=1 npm run test:live
 ```
 
 The live test starts a disposable OpenCode service with its own history store. The optional Codex check uses a temporary configuration and an ephemeral thread. Neither uses a model or the user's stored conversations.

@@ -3,8 +3,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { OpenCode } from '@opencode/client';
-import { History, OUTPUT_BYTES, textResult, type HistorySource, type Message, type Session } from '../history.ts';
-import { openCodeSource } from '../opencode.ts';
+import { History, OUTPUT_BYTES, textResult, type HistorySource, type Message, type Session } from '../src/history.ts';
+import { openCodeSource } from '../src/opencode.ts';
 
 const directory = '/allowed';
 const inScope = { id: 'ses_allowed', directory, title: 'Visible session', createdAt: 1, updatedAt: 2, archived: false };

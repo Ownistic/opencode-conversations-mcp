@@ -56,7 +56,7 @@ Codex project configuration (`.codex/config.toml`):
 ```toml
 [mcp_servers.opencode_history]
 command = "node"
-args = ["/absolute/path/to/conversations-mcp/server.ts", "--all-sessions"]
+args = ["/absolute/path/to/opencode-conversations-mcp/src/server.ts", "--all-sessions"]
 ```
 
 OpenCode project configuration (`opencode.jsonc`):
@@ -70,7 +70,7 @@ OpenCode project configuration (`opencode.jsonc`):
         "type": "local",
         "command": [
           "node",
-          "/absolute/path/to/conversations-mcp/server.ts",
+          "/absolute/path/to/opencode-conversations-mcp/src/server.ts",
           "--all-sessions"
         ]
       }
@@ -85,13 +85,13 @@ Do not build one for ordinary history reads. Consider a plugin if a concrete req
 
 ## Verification
 
-The initial live API probe confirmed the OpenCode `2.4.1` session-list contract. The implementation is in [conversations-mcp](conversations-mcp).
+The initial live API probe confirmed the OpenCode `2.4.1` session-list contract. The implementation is in [src](src).
 
 | Check | Result | Evidence |
 | --- | --- | --- |
 | Project OpenCode connection and local policies | Pass | `opencode mcp list` listed only `opencode_history` as connected. After the switch to whole-history mode, `list_sessions` still found this conversation by title and `get_session` returned its directory. No message text was printed. |
-| Type checking and focused tests | Pass | `npm run check` and `npm test` in `conversations-mcp`. Thirteen tests cover whole-history and restricted modes, subtree matching and pagination, cursor validation, filtering, response byte limits, scope changes during reads, and incompatible responses. |
-| Isolated OpenCode V2 service and Codex | Pass | `TMPDIR=/tmp/opencode CHECK_CODEX=1 npm run test:live` in `conversations-mcp`. Restricted mode rejected a known out-of-scope ID. Whole-history mode listed and read an archived session from a second directory. Codex CLI `0.166.0` also found and read that session on an ephemeral thread, and read two pages around a compaction in another session. No model turn or persistent Codex configuration was needed. |
+| Type checking and focused tests | Pass | `npm run check` and `npm test` from the repository root. Thirteen tests cover whole-history and restricted modes, subtree matching and pagination, cursor validation, filtering, response byte limits, scope changes during reads, and incompatible responses. |
+| Isolated OpenCode V2 service and Codex | Pass | `TMPDIR=/tmp/opencode CHECK_CODEX=1 npm run test:live` from the repository root. Restricted mode rejected a known out-of-scope ID. Whole-history mode listed and read an archived session from a second directory. Codex CLI `0.166.0` also found and read that session on an ephemeral thread, and read two pages around a compaction in another session. No model turn or persistent Codex configuration was needed. |
 | Installed directory filter | Pass | `list_sessions` with `under_directory: "~/4leaflabs"` found all 16 sessions updated since November 18, 2026 UTC in two listing calls, with no per-session metadata calls. A title filter combined with the directory filter also matched the expected session. |
 
 ## References
